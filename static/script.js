@@ -8,6 +8,18 @@ let GITHUB_USERNAME = 'IonRh'; // 默认值，将被API数据覆盖
 let FEATURE_ICE = false;   // 夏日空调
 let FEATURE_THEMA = false; // 背景切换
 
+// 多语言文案读取（I18N 未加载时安全回退到键名）
+function i18nText(key) {
+    return (typeof I18N !== 'undefined' && I18N && typeof I18N.t === 'function')
+        ? I18N.t(key)
+        : key;
+}
+
+// 最近一次渲染所用的数据，用于切换语言时重绘
+let lastApiData = null;
+let lastVisitorIpStatus = 'loading'; // 'loading' | 'ready' | 'error'
+let lastVisitorIpValue = '';
+
 // 贡献图缓存，用于窗口尺寸变化时重新适配
 let lastContributionData = null;
 let lastContributionSource = 'unknown';
@@ -505,7 +517,7 @@ function updateContributionChart(contributions, dataSource = 'unknown') {
             cell.className = `contribution-cell level-${day.level}`;
             cell.style.width = `${cellSizePx}px`;
             cell.style.height = `${cellSizePx}px`;
-            cell.title = `${day.date}: ${day.count} 次贡献`;
+            cell.title = `${day.date}: ${day.count} ${i18nText('contributionsCount')}`;
             cell.setAttribute('data-count', day.count);
             cell.setAttribute('data-date', day.date);
             
@@ -562,10 +574,10 @@ function getSourceIndicatorClass(dataSource) {
 // 获取数据源文本
 function getSourceText(dataSource) {
     switch (dataSource) {
-        case 'api': return '实时数据';
-        case 'svg': return '解析数据';
-        case 'generated': return '智能生成';
-        default: return '数据加载中';
+        case 'api': return i18nText('dataApi');
+        case 'svg': return i18nText('dataSvg');
+        case 'generated': return i18nText('dataGenerated');
+        default: return i18nText('dataLoading');
     }
 }
 
@@ -581,19 +593,19 @@ function createContributionSummary(contributions) {
     summary.innerHTML = `
         <div class="summary-item">
             <span class="summary-number">${totalContributions.toLocaleString()}</span>
-            <span class="summary-label">总贡献</span>
+            <span class="summary-label">${i18nText('totalContributions')}</span>
         </div>
         <div class="summary-item">
             <span class="summary-number">${activeDays}</span>
-            <span class="summary-label">活跃天数</span>
+            <span class="summary-label">${i18nText('activeDays')}</span>
         </div>
         <div class="summary-item">
             <span class="summary-number">${maxDay.count}</span>
-            <span class="summary-label">单日最高</span>
+            <span class="summary-label">${i18nText('maxContributions')}</span>
         </div>
         <div class="summary-item">
             <span class="summary-number">${Math.round((activeDays / contributions.length) * 100)}%</span>
-            <span class="summary-label">活跃率</span>
+            <span class="summary-label">${i18nText('activeRate')}</span>
         </div>
     `;
     
@@ -609,7 +621,7 @@ function createMonthLabels(weeklyData, cellSizePx = 14) {
         return monthsContainer;
     }
     
-    const months = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
+    const months = i18nText('months');
     const monthPositions = [];
     
     // 计算每个月份在网格中的位置
@@ -663,7 +675,7 @@ function createWeekLabels() {
     const weekContainer = document.createElement('div');
     weekContainer.className = 'week-labels';
     
-    const days = ['', '周一', '', '周三', '', '周五', ''];
+    const days = i18nText('weekdays');
     days.forEach(day => {
         const dayLabel = document.createElement('span');
         dayLabel.className = 'week-label';
@@ -691,7 +703,7 @@ function createContributionHeader(dataSource) {
         legend.className = 'contribution-legend';
         
         const lessLabel = document.createElement('span');
-        lessLabel.textContent = '少';
+        lessLabel.textContent = i18nText('less');
         lessLabel.className = 'legend-label';
         legend.appendChild(lessLabel);
         
@@ -702,7 +714,7 @@ function createContributionHeader(dataSource) {
         }
         
         const moreLabel = document.createElement('span');
-        moreLabel.textContent = '多';
+        moreLabel.textContent = i18nText('more');
         moreLabel.className = 'legend-label';
         legend.appendChild(moreLabel);
         
@@ -734,19 +746,19 @@ function createMobileStats(contributions) {
     mobileStats.innerHTML = `
         <div class="mobile-stat-item">
             <span class="mobile-stat-number">${totalContributions.toLocaleString()}</span>
-            <span class="mobile-stat-label">总贡献</span>
+            <span class="mobile-stat-label">${i18nText('totalContributions')}</span>
         </div>
         <div class="mobile-stat-item">
             <span class="mobile-stat-number">${activeDays}</span>
-            <span class="mobile-stat-label">活跃天数</span>
+            <span class="mobile-stat-label">${i18nText('activeDays')}</span>
         </div>
         <div class="mobile-stat-item">
             <span class="mobile-stat-number">${maxDay.count}</span>
-            <span class="mobile-stat-label">单日最高</span>
+            <span class="mobile-stat-label">${i18nText('maxContributions')}</span>
         </div>
         <div class="mobile-stat-item">
             <span class="mobile-stat-number">${activityRate}%</span>
-            <span class="mobile-stat-label">活跃率</span>
+            <span class="mobile-stat-label">${i18nText('activeRate')}</span>
         </div>
     `;
     
@@ -772,7 +784,7 @@ function showTooltip(element, contribution) {
         tooltip.className = 'contribution-tooltip';
         tooltip.innerHTML = `
             <div class="tooltip-date">${formatTooltipDate(contribution.date)}</div>
-            <div class="tooltip-count">${contribution.count} 次贡献</div>
+            <div class="tooltip-count">${contribution.count} ${i18nText('contributionsCount')}</div>
         `;
         
         const rect = element.getBoundingClientRect();
@@ -824,7 +836,10 @@ function hideAllTooltips() {
 // 格式化工具提示日期
 function formatTooltipDate(dateString) {
     const date = new Date(dateString);
-    const months = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
+    const months = i18nText('months');
+    if (typeof I18N !== 'undefined' && I18N && typeof I18N.t === 'function') {
+        return I18N.t('dateFormat')(date.getFullYear(), date.getMonth() + 1, date.getDate());
+    }
     return `${date.getFullYear()}年${months[date.getMonth()]}${date.getDate()}日`;
 }
 
@@ -1314,10 +1329,17 @@ function fetchVisitorIP() {
             if (ipElement) {
                 if (data.displayText) {
                     ipElement.innerHTML = data.displayText;
+                    lastVisitorIpStatus = 'ready';
+                    lastVisitorIpValue = data.displayText;
+                    ipElement.removeAttribute('data-i18n');
                 } else if (data.ip) {
                     ipElement.textContent = data.ip;
+                    lastVisitorIpStatus = 'ready';
+                    lastVisitorIpValue = data.ip;
+                    ipElement.removeAttribute('data-i18n');
                 } else {
-                    ipElement.textContent = '无法获取IP地址';
+                    ipElement.textContent = i18nText('ipError');
+                    lastVisitorIpStatus = 'error';
                 }
             }
         })
@@ -1325,7 +1347,8 @@ function fetchVisitorIP() {
             console.error('获取IP地址失败:', error);
             const ipElement = document.getElementById('visitor-ip');
             if (ipElement) {
-                ipElement.textContent = '无法获取IP地址';
+                ipElement.textContent = i18nText('ipError');
+                lastVisitorIpStatus = 'error';
             }
         });
 }
@@ -1442,6 +1465,7 @@ async function fetchDataAndUpdatePage() {
         }
         const result = await response.json();
         const data = result.data;
+        lastApiData = data;
         
         // 更新GitHub用户名
         if (data.github) {
@@ -1514,7 +1538,8 @@ function updateTimelineFromAPI(timelineData) {
 }
 
 // 创建图标元素：同时支持 Font Awesome 类名、图片 URL 和空图标回退
-function createIconElement(iconValue, label = '链接图标') {
+function createIconElement(iconValue, label) {
+    const labelText = label || i18nText('linkIcon');
     const icon = typeof iconValue === 'string' ? iconValue.trim() : '';
     const isImage = /^(?:https?:\/\/|data:image\/|\.\.?\/)/i.test(icon) ||
         /\.(?:avif|gif|ico|jpe?g|png|svg|webp)(?:[?#].*)?$/i.test(icon);
@@ -1523,9 +1548,9 @@ function createIconElement(iconValue, label = '链接图标') {
     if (icon && !isFontAwesome) {
         const image = document.createElement('img');
         image.src = icon;
-        image.alt = label;
+        image.alt = labelText;
         image.addEventListener('error', () => {
-            image.replaceWith(createIconElement('', label));
+            image.replaceWith(createIconElement('', labelText));
         }, { once: true });
         return image;
     }
@@ -1566,7 +1591,13 @@ function updateMessages(messagesData, messagesSection) {
     const heading = document.getElementById('messages-heading');
     if (heading) {
         const title = (config.title || '').trim();
-        heading.textContent = title || '消息';
+        if (title) {
+            heading.textContent = title;
+            heading.removeAttribute('data-i18n');
+        } else {
+            heading.setAttribute('data-i18n', 'messageDefaultHeading');
+            heading.textContent = i18nText('messageDefaultHeading');
+        }
     }
 
     grid.innerHTML = '';
@@ -1576,14 +1607,14 @@ function updateMessages(messagesData, messagesSection) {
         const desc = (item.desc || '').trim();
         const url = (item.url || '').trim();
         const date = (item.date || '').trim();
-        const linkText = (item.linkText || '').trim() || (url ? '查看详情' : '');
+        const linkText = (item.linkText || '').trim() || (url ? i18nText('viewDetails') : '');
 
         const row = document.createElement('div');
         row.className = 'message-item';
 
         const iconBox = document.createElement('div');
         iconBox.className = 'message-icon';
-        iconBox.appendChild(createIconElement(item.icon, title || '消息图标'));
+        iconBox.appendChild(createIconElement(item.icon, title || i18nText('messageDefaultIcon')));
 
         const content = document.createElement('div');
         content.className = 'message-content';
@@ -1716,14 +1747,14 @@ function getSocialLabel(social) {
     const ico = social.ico || '';
     if (/github/i.test(ico)) return 'GitHub';
     if (/telegram|paper-plane/i.test(ico)) return 'Telegram';
-    if (/envelope|mail/i.test(ico)) return '邮箱';
+    if (/envelope|mail/i.test(ico)) return i18nText('socialEmail');
     if (/twitter|fa-x-twitter/i.test(ico)) return 'Twitter';
     try {
         const host = new URL(social.url).hostname.replace(/^www\./, '');
         const name = host.split('.')[0];
         return name.charAt(0).toUpperCase() + name.slice(1);
     } catch (e) {
-        return '链接';
+        return i18nText('socialLink');
     }
 }
 
@@ -2040,7 +2071,7 @@ function updatePinnedBar(pinnedData) {
     const message = (pinnedData.message || '').trim();
     const image = (pinnedData.image || '').trim();
     const link = (pinnedData.link || '').trim();
-    const linkText = (pinnedData.linkText || '').trim() || '查看详情';
+    const linkText = (pinnedData.linkText || '').trim() || i18nText('viewDetails');
 
     // 标题、消息、图片、链接都没有内容时隐藏整个置顶栏
     if (!title && !message && !image && !link) {
@@ -2069,7 +2100,7 @@ function updatePinnedBar(pinnedData) {
     if (media && imageElement) {
         if (image) {
             imageElement.src = image;
-            imageElement.alt = title || '置顶图片';
+            imageElement.alt = title || i18nText('pinnedImage');
             media.hidden = false;
             // 图片加载失败时隐藏图片区域，只保留文字
             imageElement.onerror = function() {
@@ -2092,6 +2123,11 @@ function updatePinnedBar(pinnedData) {
             linkElement.hidden = false;
             if (linkTextElement) {
                 linkTextElement.textContent = linkText;
+                if ((pinnedData.linkText || '').trim()) {
+                    linkTextElement.removeAttribute('data-i18n');
+                } else {
+                    linkTextElement.setAttribute('data-i18n', 'viewDetails');
+                }
             }
         } else {
             linkElement.hidden = true;
@@ -2303,17 +2339,45 @@ function updateToggleIcon(isDark) {
 
     if (isDark) {
         icon.className = 'fas fa-sun';
-        toggleButton.title = '切换到浅色模式';
-        toggleButton.setAttribute('aria-label', '切换到浅色模式');
+        toggleButton.title = i18nText('themeToLight');
+        toggleButton.setAttribute('aria-label', i18nText('themeToLight'));
     } else {
         icon.className = 'fas fa-moon';
-        toggleButton.title = '切换到深色模式';
-        toggleButton.setAttribute('aria-label', '切换到深色模式');
+        toggleButton.title = i18nText('themeToDark');
+        toggleButton.setAttribute('aria-label', i18nText('themeToDark'));
     }
 }
 
     // 初始化所有功能
+// 切换语言后重绘由 JS 动态生成的文案
+function refreshDynamicTranslations() {
+    updateToggleIcon(isDarkTheme());
+
+    if (lastApiData) {
+        updatePinnedBar(lastApiData.pinnedData);
+        updateMessages(lastApiData.messagesData, lastApiData.messagesSection);
+        updateSocialLinksFromAPI(lastApiData.socialData);
+    }
+
+    const ipElement = document.getElementById('visitor-ip');
+    if (ipElement && lastVisitorIpStatus !== 'ready') {
+        ipElement.textContent = lastVisitorIpStatus === 'error'
+            ? i18nText('ipError')
+            : i18nText('fetchingIp');
+    }
+
+    if (lastContributionData) {
+        updateContributionChart(lastContributionData, lastContributionSource);
+    }
+}
+
 document.addEventListener('DOMContentLoaded', function() {
+    // 初始化多语言与横幅语言
+    if (typeof I18N !== 'undefined' && I18N) {
+        I18N.init();
+        I18N.onChange(refreshDynamicTranslations);
+    }
+
     addAnimationStyles();
     addPulseAnimation();
 

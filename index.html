@@ -24,7 +24,7 @@
                     </div>
                     <div class="pinned-message" id="pinned-message"></div>
                     <a class="pinned-link" id="pinned-link" href="#" target="_blank" rel="noopener noreferrer" hidden>
-                        <span id="pinned-link-text">查看详情</span>
+                        <span id="pinned-link-text" data-i18n="viewDetails">查看詳情</span>
                         <i class="fas fa-arrow-right" aria-hidden="true"></i>
                     </a>
                 </div>
@@ -73,10 +73,10 @@
                         
             <!-- 技能展示 -->
             <section class="skills-section">
-                <h2><i class="fas fa-heart"></i> 欢迎您</h2>
+                <h2><i class="fas fa-heart"></i> <span data-i18n="welcome">歡迎您</span></h2>
                 <div class="stat-item">
-                    <span class="stat-label">访客IP: </span>
-                    <span class="stat-number blur-effect" id="visitor-ip">获取中...</span>
+                    <span class="stat-label" data-i18n="visitorIp">訪客IP: </span>
+                    <span class="stat-number blur-effect" id="visitor-ip" data-i18n="fetchingIp">获取中...</span>
                 </div>
             </section>
             <br>
@@ -92,7 +92,7 @@
             <section class="messages-section" id="messages-section" hidden>
                 <h2>
                     <i class="fas fa-bullhorn" aria-hidden="true"></i>
-                    <span id="messages-heading">消息</span>
+                    <span id="messages-heading" data-i18n="messageDefaultHeading">消息</span>
                 </h2>
                 <div class="messages-grid" id="messages-grid"></div>
             </section>
@@ -100,13 +100,13 @@
             <!-- GitHub 贡献图 -->
             <section class="contribution-section">
                 <h2>
-                    <span id="contribution-title" class="contribution-title"><i class="fab fa-github"></i> GitHub 贡献图</span>
+                    <span id="contribution-title" class="contribution-title"><i class="fab fa-github"></i> <span data-i18n="contributionTitle">GitHub 貢獻圖</span></span>
                     <div id="contribution-header-placeholder" class="contribution-header-placeholder"></div>
                 </h2>
                 <div id="contribution-chart" class="contribution-chart">
                     <div class="loading-placeholder">
                         <div class="loading-spinner"></div>
-                        <span>加载贡献数据中...</span>
+                        <span data-i18n="loadingContributions">加載貢獻數據中...</span>
                     </div>
                 </div>
             </section>
@@ -120,29 +120,43 @@
             
             <!-- 项目展示 -->
             <section class="projects-section">
-                <h2><i class="fas fa-cube"></i> 项目集</h2>
+                <h2><i class="fas fa-cube"></i> <span data-i18n="projectsTitle">項目集</span></h2>
                 <div class="projects-grid">
                 </div>
             </section>
             
             <!-- 技能展示 -->
             <section class="skills-section">
-                <h2><i class="fas fa-wrench"></i> 技能栈</h2>
+                <h2><i class="fas fa-wrench"></i> <span data-i18n="skillsTitle">技能棧</span></h2>
                 <div class="skills-icons">
             </section>
         </main>
     </div>
     <!-- 背景切换开关 -->
     <!-- 深浅主题切换按钮：固定悬浮在视口右下角 -->
-    <button id="background-toggle" class="background-toggle" type="button" title="切换深色 / 浅色模式" aria-label="切换深色 / 浅色模式">
+    <button id="background-toggle" class="background-toggle" type="button" title="切換到深色模式" data-i18n-title="themeToDark" data-i18n-label="themeToDark" aria-label="切換到深色模式">
         <i class="fas fa-moon" aria-hidden="true"></i>
     </button>
+
+    <!-- 多语言切换按钮：悬浮在主题切换按钮上方 -->
+    <div class="language-switcher">
+        <button id="language-toggle" class="language-toggle" type="button" title="選擇語言" data-i18n-title="languageMenu" data-i18n-label="languageMenu" aria-label="選擇語言">
+            <i class="fas fa-globe" aria-hidden="true"></i>
+            <span id="language-short" class="language-short">繁</span>
+        </button>
+        <div id="language-menu" class="language-menu" hidden>
+            <button type="button" data-lang-option="zh-TW">繁體中文</button>
+            <button type="button" data-lang-option="zh-CN">简体中文</button>
+            <button type="button" data-lang-option="en">English</button>
+        </div>
+    </div>
 
     <footer>
             <p>© 2025 WebSite by <a id="footer-link" href="#" target="_blank">阿布白(IonRh)</a></p>
     </footer>
 
 </body>
+<script src="./static/i18n.js"></script>
 <script src="./static/script.js"></script>
 <!-- Keep Android Open 倒计时横幅 -->
 <script src="https://keepandroidopen.org/banner.js"></script>

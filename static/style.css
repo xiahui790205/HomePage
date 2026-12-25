@@ -1192,6 +1192,10 @@ body::before {
     }
     
     /* 中等屏幕背景切换按钮 */
+    .language-switcher {
+        bottom: 133px;
+    }
+
     .background-toggle {
         bottom: 75px;
         right: 18px;
@@ -1406,6 +1410,95 @@ footer a:hover::after {
     width: 100%;
 }
 
+/* 多语言切换器：悬浮在主题切换按钮上方 */
+.language-switcher {
+    position: fixed;
+    bottom: 140px;
+    right: 20px;
+    z-index: 1001;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+.language-toggle {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: var(--surface);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--surface-border);
+    color: var(--icon-color);
+    box-shadow: var(--surface-shadow);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.language-toggle i {
+    font-size: 14px;
+    line-height: 1;
+}
+
+.language-short {
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.language-toggle:hover {
+    background: var(--surface-hover);
+    transform: translateY(-2px);
+    border-color: var(--accent);
+}
+
+.language-menu {
+    background: var(--surface-strong);
+    backdrop-filter: blur(18px);
+    border: 1px solid var(--surface-border);
+    border-radius: 12px;
+    box-shadow: var(--surface-shadow);
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 112px;
+}
+
+.language-menu[hidden] {
+    display: none;
+}
+
+.language-menu button {
+    background: none;
+    border: none;
+    border-radius: 8px;
+    color: var(--text-primary);
+    font-size: 13px;
+    text-align: left;
+    padding: 7px 10px;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.language-menu button:hover {
+    background: var(--surface-hover);
+    color: var(--accent);
+}
+
+.language-menu button.active {
+    background: var(--tag-bg);
+    color: var(--accent);
+    font-weight: 700;
+}
+
 /* 背景切换开关样式 */
 .background-toggle {
     position: fixed;
@@ -1489,6 +1582,10 @@ body.dark-background {
 
 
     /* 移动端背景切换按钮 */
+    .language-switcher {
+        bottom: 123px;
+    }
+
     .background-toggle {
         bottom: 70px;
         right: 15px;
