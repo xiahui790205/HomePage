@@ -30,7 +30,8 @@ body {
     background-size: cover;
     background-position: center;
     background-attachment: fixed;
-    backdrop-filter: blur(10px);
+    /* 注意：body 上不要加 backdrop-filter，否则会成为 fixed 元素的包含块，
+       导致悬浮按钮锚定到页面底部而非视口；模糊统一由 body::before 提供 */
 }
 
 body::before {
@@ -1163,10 +1164,6 @@ body::before {
 
 /* 响应式设计 */
 @media (max-width: 1024px) {
-    body {
-        backdrop-filter: blur(8px);
-    }
-    
     body::before {
         backdrop-filter: blur(15px);
     }
@@ -1207,7 +1204,6 @@ body::before {
 
 @media (max-width: 768px) {
     body {
-        backdrop-filter: blur(6px);
         background-attachment: scroll;
     }
     
@@ -1581,6 +1577,7 @@ body.dark-background {
 }
 
 
+@media (max-width: 768px) {
     /* 移动端背景切换按钮 */
     .language-switcher {
         bottom: 123px;
