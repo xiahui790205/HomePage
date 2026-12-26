@@ -1457,6 +1457,19 @@ function createParticles() {
 }
 
 // 获取API数据并更新页面
+// 后台板块显示开关：默认全部打开，关闭时给 body 加对应的 hide-* 类
+let sectionVisibilityState = {};
+function applySectionVisibility(visibility) {
+    sectionVisibilityState = visibility && typeof visibility === 'object' ? visibility : {};
+    const keys = ['basic', 'timeline', 'projects', 'sites', 'skills', 'social', 'tags', 'images', 'pinned', 'messages'];
+    keys.forEach(key => {
+        document.body.classList.toggle('hide-' + key, sectionVisibilityState[key] === false);
+    });
+    if (sectionVisibilityState.images === false) {
+        document.body.style.backgroundImage = 'none';
+    }
+}
+
 async function fetchDataAndUpdatePage() {
     try {
         const response = await fetch(API_BASE_URL + '/api/data');
@@ -1491,6 +1504,7 @@ async function fetchDataAndUpdatePage() {
         updateLocationInfo(data.locationData);
         updatePinnedBar(data.pinnedData);
         updateMessages(data.messagesData, data.messagesSection);
+        applySectionVisibility(data.sectionVisibility);
         
         console.log('页面数据更新成功');
         
@@ -2323,13 +2337,13 @@ function initBackgroundToggle() {
             return;
         }
 
-        // 如果有保存的背景信息，使用它
-        if (backgroundToRestore) {
+        // 如果有保存的背景信息，使用它（图片配置关闭时不恢复自定义背景图）
+        if (backgroundToRestore && sectionVisibilityState.images !== false) {
             document.body.style.background = backgroundToRestore.background;
             document.body.style.backgroundSize = backgroundToRestore.backgroundSize;
             document.body.style.backgroundPosition = backgroundToRestore.backgroundPosition;
             document.body.style.backgroundAttachment = backgroundToRestore.backgroundAttachment;
-        } else if (originalBackground) {
+        } else if (originalBackground && sectionVisibilityState.images !== false) {
             // 否则使用运行时保存的背景
             document.body.style.background = originalBackground.background;
             document.body.style.backgroundSize = originalBackground.backgroundSize;
@@ -2405,6 +2419,10 @@ function refreshDynamicTranslations() {
 
     if (lastContributionData) {
         updateContributionChart(lastContributionData, lastContributionSource);
+    }
+
+    if (lastApiData) {
+        applySectionVisibility(lastApiData.sectionVisibility);
     }
 }
 

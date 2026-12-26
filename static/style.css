@@ -1591,3 +1591,23 @@ body.dark-background {
         font-size: 16px;
     }
 }
+
+/* 后台板块显示开关：默认全部显示，关闭时由 body 类隐藏对应板块 */
+body.hide-basic .profile-avatar,
+body.hide-basic .profile-info .status,
+body.hide-basic .profile-info .quote,
+body.hide-basic .location-info,
+body.hide-basic .sidebar > .skills-section,
+body.hide-basic .sidebar > br,
+body.hide-pinned .pinned-section,
+body.hide-messages .messages-section,
+body.hide-timeline .timeline-section,
+body.hide-tags .tags-section,
+body.hide-projects .projects-section,
+body.hide-sites .sites-section,
+body.hide-skills .content-area .skills-section,
+body.hide-social .social-links,
+body.hide-social .quick-links-grid,
+body.hide-images .profile-avatar img {
+    display: none !important;
+}

@@ -72,6 +72,18 @@ async function handleRequest(request) {
             messagesSection: {
               title: '消息'
             },
+            sectionVisibility: {
+              basic: true,
+              timeline: true,
+              projects: true,
+              sites: true,
+              skills: true,
+              social: true,
+              tags: true,
+              images: true,
+              pinned: true,
+              messages: true
+            },
             ice: false,
             thema: false
           },
@@ -128,10 +140,15 @@ async function handleRequest(request) {
         })
       }
       // 设置默认字段
-      const requiredFields = ['github', 'web_info', 'quoteData', 'timelineData', 'projectsData', 'sitesData', 'skillsData', 'socialData', 'tagsData', 'imagesData', 'profileData', 'locationData', 'pinnedData', 'messagesData', 'messagesSection', 'ice', 'thema'];
+      const requiredFields = ['github', 'web_info', 'quoteData', 'timelineData', 'projectsData', 'sitesData', 'skillsData', 'socialData', 'tagsData', 'imagesData', 'profileData', 'locationData', 'pinnedData', 'messagesData', 'messagesSection', 'sectionVisibility', 'ice', 'thema'];
       for (const field of requiredFields) {
         if (!(field in newData.data)) {
-          if (field === 'pinnedData') {
+          if (field === 'sectionVisibility') {
+            newData.data[field] = {
+              basic: true, timeline: true, projects: true, sites: true, skills: true,
+              social: true, tags: true, images: true, pinned: true, messages: true
+            };
+          } else if (field === 'pinnedData') {
             newData.data[field] = { enabled: true, title: '', message: '', image: '', link: '', linkText: '' };
           } else if (field === 'messagesSection') {
             newData.data[field] = { title: '消息' };
@@ -629,16 +646,46 @@ function getManagementPage() {
       <div class="bg-white rounded-lg border border-gray-200 mb-4">
         <div class="border-b border-gray-200 p-4">
           <div class="flex flex-wrap gap-2">
-            <button onclick="showTab('basic')" class="tab-button px-3 py-1.5 border border-gray-300 rounded text-sm">基本信息</button>
-            <button onclick="showTab('timeline')" class="tab-button px-3 py-1.5 border border-gray-300 rounded text-sm">时间线</button>
-            <button onclick="showTab('projects')" class="tab-button px-3 py-1.5 border border-gray-300 rounded text-sm">项目</button>
-            <button onclick="showTab('sites')" class="tab-button px-3 py-1.5 border border-gray-300 rounded text-sm">站点</button>
-            <button onclick="showTab('skills')" class="tab-button px-3 py-1.5 border border-gray-300 rounded text-sm">技能</button>
-            <button onclick="showTab('social')" class="tab-button px-3 py-1.5 border border-gray-300 rounded text-sm">社交</button>
-            <button onclick="showTab('tags')" class="tab-button px-3 py-1.5 border border-gray-300 rounded text-sm">标签</button>
-            <button onclick="showTab('images')" class="tab-button px-3 py-1.5 border border-gray-300 rounded text-sm">图片</button>
-            <button onclick="showTab('pinned')" class="tab-button px-3 py-1.5 border border-gray-300 rounded text-sm">置顶栏</button>
-            <button onclick="showTab('messages')" class="tab-button px-3 py-1.5 border border-gray-300 rounded text-sm">消息</button>
+            <div class="inline-flex items-center border border-gray-300 rounded bg-white overflow-hidden">
+              <button onclick="showTab('basic')" class="tab-button px-3 py-1.5 text-sm">基本信息</button>
+              <input type="checkbox" id="vis-basic" checked onchange="toggleSectionVisibility('basic', this.checked)" title="显示/隐藏主页基本信息" class="mx-2 w-3.5 h-3.5 cursor-pointer">
+            </div>
+            <div class="inline-flex items-center border border-gray-300 rounded bg-white overflow-hidden">
+              <button onclick="showTab('timeline')" class="tab-button px-3 py-1.5 text-sm">时间线</button>
+              <input type="checkbox" id="vis-timeline" checked onchange="toggleSectionVisibility('timeline', this.checked)" title="显示/隐藏主页时间线" class="mx-2 w-3.5 h-3.5 cursor-pointer">
+            </div>
+            <div class="inline-flex items-center border border-gray-300 rounded bg-white overflow-hidden">
+              <button onclick="showTab('projects')" class="tab-button px-3 py-1.5 text-sm">项目</button>
+              <input type="checkbox" id="vis-projects" checked onchange="toggleSectionVisibility('projects', this.checked)" title="显示/隐藏主页项目集" class="mx-2 w-3.5 h-3.5 cursor-pointer">
+            </div>
+            <div class="inline-flex items-center border border-gray-300 rounded bg-white overflow-hidden">
+              <button onclick="showTab('sites')" class="tab-button px-3 py-1.5 text-sm">站点</button>
+              <input type="checkbox" id="vis-sites" checked onchange="toggleSectionVisibility('sites', this.checked)" title="显示/隐藏主页站点" class="mx-2 w-3.5 h-3.5 cursor-pointer">
+            </div>
+            <div class="inline-flex items-center border border-gray-300 rounded bg-white overflow-hidden">
+              <button onclick="showTab('skills')" class="tab-button px-3 py-1.5 text-sm">技能</button>
+              <input type="checkbox" id="vis-skills" checked onchange="toggleSectionVisibility('skills', this.checked)" title="显示/隐藏主页技能栈" class="mx-2 w-3.5 h-3.5 cursor-pointer">
+            </div>
+            <div class="inline-flex items-center border border-gray-300 rounded bg-white overflow-hidden">
+              <button onclick="showTab('social')" class="tab-button px-3 py-1.5 text-sm">社交</button>
+              <input type="checkbox" id="vis-social" checked onchange="toggleSectionVisibility('social', this.checked)" title="显示/隐藏主页社交链接" class="mx-2 w-3.5 h-3.5 cursor-pointer">
+            </div>
+            <div class="inline-flex items-center border border-gray-300 rounded bg-white overflow-hidden">
+              <button onclick="showTab('tags')" class="tab-button px-3 py-1.5 text-sm">标签</button>
+              <input type="checkbox" id="vis-tags" checked onchange="toggleSectionVisibility('tags', this.checked)" title="显示/隐藏主页个人标签" class="mx-2 w-3.5 h-3.5 cursor-pointer">
+            </div>
+            <div class="inline-flex items-center border border-gray-300 rounded bg-white overflow-hidden">
+              <button onclick="showTab('images')" class="tab-button px-3 py-1.5 text-sm">图片</button>
+              <input type="checkbox" id="vis-images" checked onchange="toggleSectionVisibility('images', this.checked)" title="显示/隐藏主页自定义头像与背景图" class="mx-2 w-3.5 h-3.5 cursor-pointer">
+            </div>
+            <div class="inline-flex items-center border border-gray-300 rounded bg-white overflow-hidden">
+              <button onclick="showTab('pinned')" class="tab-button px-3 py-1.5 text-sm">置顶栏</button>
+              <input type="checkbox" id="vis-pinned" checked onchange="toggleSectionVisibility('pinned', this.checked)" title="显示/隐藏主页置顶栏" class="mx-2 w-3.5 h-3.5 cursor-pointer">
+            </div>
+            <div class="inline-flex items-center border border-gray-300 rounded bg-white overflow-hidden">
+              <button onclick="showTab('messages')" class="tab-button px-3 py-1.5 text-sm">消息</button>
+              <input type="checkbox" id="vis-messages" checked onchange="toggleSectionVisibility('messages', this.checked)" title="显示/隐藏主页消息区" class="mx-2 w-3.5 h-3.5 cursor-pointer">
+            </div>
             <button onclick="showTab('json')" class="tab-button px-3 py-1.5 border border-gray-300 rounded text-sm">JSON</button>
             <div class="ml-auto flex items-center gap-2">
               <label class="inline-flex items-center text-sm text-gray-700 bg-gray-100 hover:bg-gray-200 px-2 py-1 rounded cursor-pointer">
@@ -805,7 +852,7 @@ function getManagementPage() {
             </div>
             <div class="lg:col-span-2">
               <label class="inline-flex items-center text-sm text-gray-700 bg-gray-100 hover:bg-gray-200 px-2 py-1 rounded cursor-pointer">
-                <input type="checkbox" id="pinnedEnabled" class="mr-2">
+                <input type="checkbox" id="pinnedEnabled" onchange="toggleSectionVisibility('pinned', this.checked)" class="mr-2">
                 显示置顶栏
               </label>
             </div>
@@ -912,7 +959,28 @@ function getManagementPage() {
         if (button) button.classList.add('active');
       }
     }
-  
+
+    // 主页各板块显示开关（默认全部打开）
+    const SECTION_KEYS = ['basic', 'timeline', 'projects', 'sites', 'skills', 'social', 'tags', 'images', 'pinned', 'messages'];
+
+    function toggleSectionVisibility(key, enabled) {
+      if (!SECTION_KEYS.includes(key)) return;
+      if (!currentData.data.sectionVisibility || typeof currentData.data.sectionVisibility !== 'object') {
+        currentData.data.sectionVisibility = {};
+      }
+      currentData.data.sectionVisibility[key] = !!enabled;
+      const visCheckbox = document.getElementById('vis-' + key);
+      if (visCheckbox) visCheckbox.checked = !!enabled;
+      if (key === 'pinned') {
+        currentData.data.pinnedData = currentData.data.pinnedData || {};
+        currentData.data.pinnedData.enabled = !!enabled;
+        const pinnedCheckbox = document.getElementById('pinnedEnabled');
+        if (pinnedCheckbox) pinnedCheckbox.checked = !!enabled;
+        const visCheckbox = document.getElementById('vis-pinned');
+        if (visCheckbox) visCheckbox.checked = !!enabled;
+      }
+    }
+
     // 加载数据
     async function loadAllData() {
       const statusEl = document.getElementById('dataStatus');
@@ -964,6 +1032,20 @@ function getManagementPage() {
       // 布尔开关
       document.getElementById('iceToggle').checked = !!data.ice;
       document.getElementById('themaToggle').checked = !!data.thema;
+
+      // 填充各板块显示开关（默认打开；兼容旧数据中的置顶栏开关）
+      const visibility = data.sectionVisibility || {};
+      currentData.data.sectionVisibility = currentData.data.sectionVisibility || {};
+      SECTION_KEYS.forEach(key => {
+        const checkbox = document.getElementById('vis-' + key);
+        if (!checkbox) return;
+        let enabled = visibility[key] !== false;
+        if (key === 'pinned' && !(key in visibility) && data.pinnedData?.enabled === false) {
+          enabled = false;
+        }
+        checkbox.checked = enabled;
+        currentData.data.sectionVisibility[key] = enabled;
+      });
       
       // 填充个人信息
       document.getElementById('statusTitle').value = data.profileData?.statusTitle || '';
@@ -1615,6 +1697,14 @@ function getManagementPage() {
       currentData.data.imagesData = [];
       if (avatar) currentData.data.imagesData.push({ avatar });
       if (bgImage) currentData.data.imagesData.push({ bg_image: bgImage });
+
+      // 收集各板块显示开关
+      currentData.data.sectionVisibility = currentData.data.sectionVisibility || {};
+      SECTION_KEYS.forEach(key => {
+        const checkbox = document.getElementById('vis-' + key);
+        if (checkbox) currentData.data.sectionVisibility[key] = !!checkbox.checked;
+      });
+      currentData.data.pinnedData.enabled = currentData.data.sectionVisibility.pinned !== false;
     }
   
     // 保存数据
