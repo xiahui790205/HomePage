@@ -1190,11 +1190,11 @@ body::before {
     
     /* 中等屏幕背景切换按钮 */
     .language-switcher {
-        bottom: 133px;
+        bottom: 83px;
     }
 
     .background-toggle {
-        bottom: 75px;
+        bottom: 25px;
         right: 18px;
         width: 48px;
         height: 48px;
@@ -1409,7 +1409,7 @@ footer a:hover::after {
 /* 多语言切换器：悬浮在主题切换按钮上方 */
 .language-switcher {
     position: fixed;
-    bottom: 140px;
+    bottom: 90px;
     right: 20px;
     z-index: 1001;
     display: flex;
@@ -1498,7 +1498,7 @@ footer a:hover::after {
 /* 背景切换开关样式 */
 .background-toggle {
     position: fixed;
-    bottom: 80px;
+    bottom: 30px;
     right: 20px;
     width: 50px;
     height: 50px;
@@ -1580,11 +1580,11 @@ body.dark-background {
 @media (max-width: 768px) {
     /* 移动端背景切换按钮 */
     .language-switcher {
-        bottom: 123px;
+        bottom: 73px;
     }
 
     .background-toggle {
-        bottom: 70px;
+        bottom: 20px;
         right: 15px;
         width: 45px;
         height: 45px;
