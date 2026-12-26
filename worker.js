@@ -1161,7 +1161,7 @@ function getManagementPage() {
             <input type="text" value="\${item.url}" onchange="updateSocialUrl(\${index}, this.value)" 
                    placeholder="链接地址" class="form-input flex-1 px-2 py-1 rounded text-sm">
             <input type="text" value="\${item.ico}" data-social-icon-index="\${index}" oninput="updateSocialIcon(\${index}, this.value)"
-                   placeholder="图标 URL 或 Font Awesome 类名" class="form-input flex-1 px-2 py-1 rounded text-sm">
+                   placeholder="图标 URL 或 Font Awesome 类名（深色模式）" class="form-input flex-1 px-2 py-1 rounded text-sm">
             <button onclick="moveItem('socialData', \${index}, -1)" title="上移" \${index === 0 ? 'disabled' : ''}
                     class="sort-btn px-1.5 py-1 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded text-xs">
               <i class="fas fa-arrow-up"></i>
@@ -1174,6 +1174,18 @@ function getManagementPage() {
                     class="btn px-2 py-1 bg-red-100 hover:bg-red-200 text-red-700 rounded text-xs">
               <i class="fas fa-trash"></i>
             </button>
+          </div>
+          <div class="mt-2 flex gap-3 items-center pl-6">
+            <label class="flex items-center gap-1.5 text-xs text-gray-700 whitespace-nowrap cursor-pointer select-none">
+              <input type="checkbox" \${item.lightModeIconEnabled ? 'checked' : ''}
+                     onchange="toggleSocialLightIcon(\${index}, this.checked)" class="form-checkbox">
+              深浅模式使用不同图片
+            </label>
+            <input type="text" value="\${item.lightIco || ''}" data-social-light-icon-index="\${index}"
+                   oninput="updateSocialLightIcon(\${index}, this.value)"
+                   placeholder="浅色模式图片 URL 或 Font Awesome 类名"
+                   style="\${item.lightModeIconEnabled ? '' : 'display:none;'}"
+                   class="form-input flex-1 px-2 py-1 rounded text-sm">
           </div>
         \`;
         container.appendChild(div);
@@ -1308,7 +1320,7 @@ function getManagementPage() {
   
     function addSocial() {
       if (!currentData.data.socialData) currentData.data.socialData = [];
-      currentData.data.socialData.push({ url: '', ico: '' });
+      currentData.data.socialData.push({ url: '', ico: '', lightModeIconEnabled: false, lightIco: '' });
       renderSocial(currentData.data.socialData);
     }
   
@@ -1387,6 +1399,16 @@ function getManagementPage() {
     }
     function updateSocialIcon(index, value) {
       currentData.data.socialData[index].ico = value;
+    }
+    function toggleSocialLightIcon(index, checked) {
+      if (!currentData.data.socialData[index]) return;
+      currentData.data.socialData[index].lightModeIconEnabled = !!checked;
+      const input = document.querySelector('[data-social-light-icon-index="' + index + '"]');
+      if (input) input.style.display = checked ? '' : 'none';
+    }
+    function updateSocialLightIcon(index, value) {
+      if (!currentData.data.socialData[index]) return;
+      currentData.data.socialData[index].lightIco = value;
     }
   
     // ============ 排序功能 ============
@@ -1546,6 +1568,7 @@ function getManagementPage() {
       syncIconInputs('data-site-icon-index', currentData.data.sitesData, 'icon');
       syncIconInputs('data-skill-icon-index', currentData.data.skillsData, 'icon');
       syncIconInputs('data-social-icon-index', currentData.data.socialData, 'ico');
+      syncIconInputs('data-social-light-icon-index', currentData.data.socialData, 'lightIco');
       syncIconInputs('data-message-icon-index', currentData.data.messagesData, 'icon');
 
       currentData.data.github = document.getElementById('github').value;

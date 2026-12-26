@@ -1758,6 +1758,34 @@ function getSocialLabel(social) {
     }
 }
 
+// 按当前主题选择社交图标：开启独立开关且非深色模式时使用浅色图片
+// forceTheme 可传 'dark' 或 'light' 以固定取某一主题的图标
+function getSocialIcon(social, forceTheme) {
+    if (!social) return '';
+    const useLight = forceTheme === 'light' || (forceTheme !== 'dark' && !isDarkTheme());
+    const lightEnabled = social.lightModeIconEnabled === true || social.lightModeIconEnabled === 'true';
+    if (useLight && lightEnabled) {
+        const lightIcon = typeof social.lightIco === 'string' ? social.lightIco.trim() : '';
+        if (lightIcon) return lightIcon;
+    }
+    return typeof social.ico === 'string' ? social.ico.trim() : '';
+}
+
+// 主题切换时只更新社交图标，不重建链接与文字
+function refreshSocialThemeIcons() {
+    if (typeof document === 'undefined' || !document.querySelectorAll) return;
+    document.querySelectorAll('[data-social-icon-slot]').forEach(slot => {
+        const iconValue = isDarkTheme() ? slot.getAttribute('data-icon-dark') : slot.getAttribute('data-icon-light');
+        const existing = slot.querySelector('i, img');
+        const replacement = createIconElement(iconValue || '', slot.getAttribute('data-icon-label') || '');
+        if (existing) {
+            existing.replaceWith(replacement);
+        } else {
+            slot.prepend(replacement);
+        }
+    });
+}
+
 // 更新社交链接（头像下方图标 + 左下角链接区）
 function updateSocialLinksFromAPI(socialData) {
     // 后台未配置时保留页面中的默认链接
@@ -1777,8 +1805,12 @@ function updateSocialLinksFromAPI(socialData) {
             link.href = social.url;
             link.target = '_blank';
             link.rel = 'noopener noreferrer';
-            const icon = createIconElement(social.ico, getSocialLabel(social));
-            link.appendChild(icon);
+            const label = getSocialLabel(social);
+            link.setAttribute('data-social-icon-slot', '1');
+            link.setAttribute('data-icon-dark', getSocialIcon(social, 'dark'));
+            link.setAttribute('data-icon-light', getSocialIcon(social, 'light'));
+            link.setAttribute('data-icon-label', label);
+            link.appendChild(createIconElement(getSocialIcon(social), label));
             socialLinks.appendChild(link);
         });
         
@@ -1801,11 +1833,15 @@ function updateSocialLinksFromAPI(socialData) {
         link.href = social.url;
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
-        const icon = createIconElement(social.ico, getSocialLabel(social));
-        const label = document.createElement('span');
-        label.textContent = getSocialLabel(social);
-        link.appendChild(icon);
-        link.appendChild(label);
+        const label = getSocialLabel(social);
+        link.setAttribute('data-social-icon-slot', '1');
+        link.setAttribute('data-icon-dark', getSocialIcon(social, 'dark'));
+        link.setAttribute('data-icon-light', getSocialIcon(social, 'light'));
+        link.setAttribute('data-icon-label', label);
+        link.appendChild(createIconElement(getSocialIcon(social), label));
+        const labelSpan = document.createElement('span');
+        labelSpan.textContent = label;
+        link.appendChild(labelSpan);
         quickLinksGrid.appendChild(link);
     });
 }
@@ -2322,6 +2358,7 @@ function applyTheme(isDark) {
     document.body.classList.toggle('dark-theme', isDark);
     document.body.classList.toggle('light-theme', !isDark);
     updateToggleIcon(isDark);
+    refreshSocialThemeIcons();
     return isDark;
 }
 
